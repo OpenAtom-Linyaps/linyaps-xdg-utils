@@ -1,0 +1,48 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: build (${{ matrix.cc }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install --no-install-recommends -y \
+            build-essential \
+            clang \
+            libsystemd-dev \
+            meson \
+            ninja-build \
+            pkg-config
+
+      - name: Configure
+        run: meson setup build --buildtype=debugoptimized -Dwerror=true -Db_sanitize=address,undefined
+
+      - name: Build
+        run: meson compile -C build
+
+      # No tests are defined yet. This step will automatically pick up any
+      # tests added to the Meson project later.
+      - name: Test
+        run: meson test -C build --print-errorlogs
