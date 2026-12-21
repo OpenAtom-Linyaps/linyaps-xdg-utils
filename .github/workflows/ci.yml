@@ -41,7 +41,7 @@ jobs:
       - name: Build
         run: meson compile -C build
 
-      # No tests are defined yet. This step will automatically pick up any
-      # tests added to the Meson project later.
+      # Run the test suite registered with meson test(1); new tests added to
+      # the Meson project are picked up automatically.
       - name: Test
         run: meson test -C build --print-errorlogs
