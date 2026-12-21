@@ -1,0 +1,25 @@
+# Based on the deepin C code style guide; keep in sync with .clang-format.
+
+# Top-most EditorConfig file
+root = true
+
+# Unix-style newlines with a newline ending every file, utf-8 charset
+[*]
+end_of_line = lf
+insert_final_newline = true
+trim_trailing_whitespace = true
+charset = utf-8
+
+# deepin: C uses 4-space indentation and a maximum line length of 110.
+[*.{c,h}]
+indent_style = space
+indent_size = 4
+max_line_length = 110
+
+[*.sh]
+indent_style = space
+indent_size = 4
+
+[meson.build]
+indent_style = space
+indent_size = 8
