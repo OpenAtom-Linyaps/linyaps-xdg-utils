@@ -1,5 +1,7 @@
-# SPDX-License-Identifier: LGPL-2.1-or-later
+# SPDX-FileCopyrightText: None
 #
+# SPDX-License-Identifier: CC0-1.0
+
 # Based on systemd's .clang-tidy:
 #   https://github.com/systemd/systemd/blob/main/.clang-tidy
 #

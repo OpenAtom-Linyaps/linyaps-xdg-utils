@@ -1,0 +1,36 @@
+version = 1
+
+SPDX-PackageName = "linyaps-xdg-utils"
+SPDX-PackageSupplier = "UnionTech Software Technology Co., Ltd."
+SPDX-PackageDownloadLocation = "https://github.com/OpenAtom-Linyaps/linyaps-xdg-utils"
+
+[[annotations]]
+path = [
+    "README.md",
+]
+precedence = "aggregate"
+SPDX-FileCopyrightText = "2026 UnionTech Software Technology Co., Ltd."
+SPDX-License-Identifier = "CC-BY-4.0"
+
+[[annotations]]
+path = [
+  "meson.build",
+  "meson_options.txt",
+  "src/**/meson.build",
+  "tests/meson.build",
+]
+precedence = "aggregate"
+SPDX-FileCopyrightText = "2026 UnionTech Software Technology Co., Ltd."
+SPDX-License-Identifier = "CC0-1.0"
+
+[[annotations]]
+path = [
+   ".github/**",
+  ".editorconfig",
+  ".gitignore",
+  ".clang-tidy",
+  ".clang-format"
+]
+precedence = "aggregate"
+SPDX-FileCopyrightText = "None"
+SPDX-License-Identifier = "CC0-1.0"
