@@ -37,6 +37,7 @@ Checks: >-
 CheckOptions:
   misc-include-cleaner.MissingIncludes: "false"
   misc-include-cleaner.IgnoreHeaders: >-
+    errno\.h;
     sys/stat\.h;
     sys/statvfs\.h;
     sys/syscall\.h;

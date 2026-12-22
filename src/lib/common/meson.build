@@ -1,7 +1,9 @@
 common_lib = static_library(
   'linyaps-xdg-common',
   files(
+    'cli.c',
     'log.c',
+    'percent.c',
     'uri.c',
   ),
   include_directories: [include_directories('.'), lib_inc, top_inc],

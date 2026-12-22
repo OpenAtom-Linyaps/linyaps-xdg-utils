@@ -11,6 +11,7 @@
 
 #include "common/log.h"
 #include "common/uri.h"
+#include "portal/open-uri.h"
 #include "portal/portal.h"
 
 #define XDG_PORTAL_OPEN_URI_IFACE "org.freedesktop.portal.OpenURI"
@@ -23,22 +24,30 @@ static int prepare_local_file(const char *arg, int *ret_fd, char **ret_path) {
     r = xdg_local_path_from_arg(arg, &path);
     if (r < 0) {
         xdg_log_error("invalid local file URI: %s", arg);
-        return r;
+        goto out;
     }
 
     fd = open(path, O_RDONLY | O_CLOEXEC);
     if (fd < 0) {
-        r = errno;
-
-        xdg_log_errno(r, "failed to open file %s", path);
-        free(path);
-        return -r;
+        r = -errno;
+        xdg_log_errno(-r, "failed to open file %s", path);
+        goto out;
     }
 
     *ret_fd = fd;
     *ret_path = path;
+    fd = -1;
+    path = NULL;
+    r = 0;
 
-    return 0;
+out:
+    if (fd >= 0) {
+        close(fd);
+    }
+
+    free(path);
+
+    return r;
 }
 
 static int append_open_arguments(sd_bus_message *msg, bool is_file, int fd, const char *arg) {
@@ -73,26 +82,6 @@ static int append_open_arguments(sd_bus_message *msg, bool is_file, int fd, cons
     return r;
 }
 
-static int call_open_method(sd_bus *bus, sd_bus_message *msg, const char *method) {
-    sd_bus_error bus_err = SD_BUS_ERROR_NULL;
-    sd_bus_message *reply = NULL;
-    int r = 0;
-
-    r = sd_bus_call(bus, msg, 0, &bus_err, &reply);
-    if (r < 0) {
-        if (bus_err.message != NULL) {
-            xdg_log_error("%s call failed: %s", method, bus_err.message);
-        } else {
-            xdg_log_errno(-r, "%s call failed", method);
-        }
-    }
-
-    sd_bus_message_unref(reply);
-    sd_bus_error_free(&bus_err);
-
-    return r;
-}
-
 int xdg_portal_open_uri(sd_bus *bus, const char *arg) {
     sd_bus_message *msg = NULL;
     char *local_path = NULL;
@@ -107,7 +96,7 @@ int xdg_portal_open_uri(sd_bus *bus, const char *arg) {
     if (is_file) {
         r = prepare_local_file(arg, &fd, &local_path);
         if (r < 0) {
-            return r;
+            goto out;
         }
     }
 
@@ -123,7 +112,7 @@ int xdg_portal_open_uri(sd_bus *bus, const char *arg) {
         goto out;
     }
 
-    r = call_open_method(bus, msg, method);
+    r = xdg_portal_call(bus, msg, method);
 
 out:
     if (fd >= 0) {

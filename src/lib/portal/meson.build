@@ -1,8 +1,8 @@
 portal_lib = static_library(
   'linyaps-xdg-portal',
   files(
-    'bus.c',
     'open-uri.c',
+    'portal.c',
   ),
   include_directories: [include_directories('.'), lib_inc, top_inc],
   dependencies: [common_dep, libsystemd_dep],

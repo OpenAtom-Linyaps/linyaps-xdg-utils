@@ -12,6 +12,6 @@
 
 int xdg_portal_connect(sd_bus **ret);
 
-int xdg_portal_open_uri(sd_bus *bus, const char *arg);
+int xdg_portal_call(sd_bus *bus, sd_bus_message *msg, const char *method);
 
 #endif

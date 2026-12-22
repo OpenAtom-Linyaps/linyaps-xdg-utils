@@ -2,26 +2,17 @@
 //
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
-#include <errno.h>
 #include <getopt.h>
 #include <stdio.h>
 
+#include "common/cli.h"
 #include "config.h"
+#include "portal/open-uri.h"
 #include "portal/portal.h"
 
 #ifndef TOOL_NAME
 #error "TOOL_NAME must be defined by the build system"
 #endif
-
-// Exit codes, matching those documented by xdg-open(1).
-enum {
-    XDG_EXIT_SUCCESS = 0,
-    XDG_EXIT_SYNTAX = 1,
-    XDG_EXIT_FILE_MISSING = 2,
-    XDG_EXIT_TOOL_MISSING = 3,
-    XDG_EXIT_ACTION_FAILED = 4,
-    XDG_EXIT_PERMISSION = 5,
-};
 
 static void print_help(void) {
     fprintf(stdout,
@@ -32,15 +23,6 @@ static void print_help(void) {
             TOOL_NAME,
             TOOL_NAME,
             TOOL_NAME);
-}
-
-static int exit_code_from_error(int error) {
-    switch (error) {
-    case -ENOENT: return XDG_EXIT_FILE_MISSING;
-    case -EACCES:
-    case -EPERM: return XDG_EXIT_PERMISSION;
-    default: return XDG_EXIT_ACTION_FAILED;
-    }
 }
 
 int main(int argc, char **argv) {
@@ -66,10 +48,7 @@ int main(int argc, char **argv) {
         case 'm': print_help(); return XDG_EXIT_SUCCESS;
         case 'v': fprintf(stdout, "%s %s\n", TOOL_NAME, PROJECT_VERSION); return XDG_EXIT_SUCCESS;
         case '?':
-        default:
-            fprintf(stderr, "%s: unexpected option '%s'\n", TOOL_NAME, argv[optind - 1]);
-            fprintf(stderr, "Try '%s --help' for more information.\n", TOOL_NAME);
-            return XDG_EXIT_SYNTAX;
+        default: return xdg_cli_unexpected_option(TOOL_NAME, argv[optind - 1]);
         }
     }
 
@@ -79,9 +58,7 @@ int main(int argc, char **argv) {
     }
 
     if (argc - optind > 1) {
-        fprintf(stderr, "%s: unexpected argument '%s'\n", TOOL_NAME, argv[optind + 1]);
-        fprintf(stderr, "Try '%s --help' for more information.\n", TOOL_NAME);
-        return XDG_EXIT_SYNTAX;
+        return xdg_cli_unexpected_argument(TOOL_NAME, argv[optind + 1]);
     }
 
     arg = argv[optind];
@@ -94,7 +71,7 @@ int main(int argc, char **argv) {
 
     r = xdg_portal_open_uri(bus, arg);
     if (r < 0) {
-        exit_code = exit_code_from_error(r);
+        exit_code = xdg_exit_code_from_error(r);
     }
 
 out:

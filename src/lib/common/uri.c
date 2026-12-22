@@ -9,6 +9,7 @@
 #include <strings.h>
 #include <unistd.h>
 
+#include "common/percent.h"
 #include "common/uri.h"
 
 #define XDG_HOSTNAME_BUFFER_SIZE 256
@@ -36,58 +37,6 @@ static bool has_url_scheme(const char *s) {
     }
 
     return *p == ':';
-}
-
-static bool hex_value(char c, unsigned *ret) {
-    if (c >= '0' && c <= '9') {
-        *ret = (unsigned) (c - '0');
-    } else if (c >= 'a' && c <= 'f') {
-        *ret = (unsigned) (c - 'a' + 10);
-    } else if (c >= 'A' && c <= 'F') {
-        *ret = (unsigned) (c - 'A' + 10);
-    } else {
-        return false;
-    }
-
-    return true;
-}
-
-static int percent_decode(const char *s, size_t len, char **ret) {
-    char *out = NULL;
-    char *dst = NULL;
-
-    out = malloc(len + 1);
-    if (out == NULL) {
-        return -ENOMEM;
-    }
-
-    dst = out;
-    for (const char *p = s; p < s + len; ++p) {
-        if (*p == '%' && (size_t) (s + len - p) >= 3) {
-            unsigned hi = 0;
-            unsigned lo = 0;
-
-            if (hex_value(p[1], &hi) && hex_value(p[2], &lo)) {
-                unsigned char decoded = (unsigned char) ((hi << 4) | lo);
-
-                if (decoded == '\0') {
-                    free(out);
-                    return -EINVAL;
-                }
-
-                *dst++ = (char) decoded;
-                p += 2;
-                continue;
-            }
-        }
-
-        *dst++ = *p;
-    }
-
-    *dst = '\0';
-    *ret = out;
-
-    return 0;
 }
 
 static bool host_is(const char *host, size_t len, const char *name) {
@@ -172,5 +121,5 @@ int xdg_local_path_from_arg(const char *arg, char **ret_path) {
     end = strpbrk(path, "#?");
     len = end != NULL ? (size_t) (end - path) : strlen(path);
 
-    return percent_decode(path, len, ret_path);
+    return xdg_percent_decode(path, len, ret_path);
 }
