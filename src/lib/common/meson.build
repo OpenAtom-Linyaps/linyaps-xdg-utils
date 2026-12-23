@@ -3,7 +3,9 @@ common_lib = static_library(
   files(
     'cli.c',
     'log.c',
+    'mailto.c',
     'percent.c',
+    'strv.c',
     'uri.c',
   ),
   include_directories: [include_directories('.'), lib_inc, top_inc],

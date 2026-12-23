@@ -1,6 +1,7 @@
 portal_lib = static_library(
   'linyaps-xdg-portal',
   files(
+    'email.c',
     'open-uri.c',
     'portal.c',
   ),
